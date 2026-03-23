@@ -1,3 +1,3 @@
-# 3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis"
+# 3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis
 
 Code coming soon!
