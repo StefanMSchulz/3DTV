@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis. VISAPP 2027.">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="20" fill="#f7f7f5" stroke="#e3e3de"/>
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="20" fill="url(#glow)"/>
+
+  <g transform="translate(600 72)">
+    <rect x="-330" y="-22" width="660" height="44" rx="22" fill="#ffffff" stroke="#0f766e" stroke-opacity="0.45"/>
+    <path d="M-330 0 a22 22 0 0 1 22 -22 H-142 V22 H-308 a22 22 0 0 1 -22 -22 Z" fill="#0f766e"/>
+    <circle cx="-309" cy="0" r="5" fill="#ffffff"/>
+    <text x="-295" y="6.5" textLength="140" lengthAdjust="spacingAndGlyphs" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" font-size="19" font-weight="500" letter-spacing="1.5" fill="#ffffff">VISAPP 2027</text>
+    <text x="-124" y="5.5" textLength="436" lengthAdjust="spacingAndGlyphs" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="500" fill="#1b1f22">International Conference on Computer Vision Theory and Applications</text>
+  </g>
+
+  <text x="600" y="178" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="80" font-weight="800" letter-spacing="-2.5" fill="#1b1f22">3DTV</text>
+  <text x="600" y="226" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#1b1f22">A Feedforward Interpolation Network for Real-Time View Synthesis</text>
+
+  <rect x="576" y="252" width="48" height="3" rx="1.5" fill="#0f766e"/>
+
+  <text x="600" y="292" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" fill="#1b1f22">Stefan Schulz · Fernando Edelstein · Hannah Dröge · Matthias B. Hullin · Markus Plack</text>
+  <text x="600" y="320" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#5b636a">University of Bonn, Germany</text>
+</svg>

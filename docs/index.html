@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis</title>
+<meta name="description" content="3DTV synthesizes novel views from only three input cameras in a single feed-forward pass: 40 FPS at 1024×1024 on an RTX 4090, with no per-scene training. VISAPP 2027." />
+<meta name="theme-color" content="#0e1113" />
+
+<!-- Social preview -->
+<meta property="og:title" content="3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis (VISAPP 2027)" />
+<meta property="og:description" content="Novel views from three input cameras at 40 FPS (1024×1024), feed-forward, with no per-scene training." />
+<meta property="og:image" content="https://stefanmschulz.github.io/3DTV/assets/images/og-preview.jpg" />
+<meta property="og:url" content="https://stefanmschulz.github.io/3DTV/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='white'%3E3D%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+
+<!-- Apply a saved theme before first paint -->
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<!-- Icons -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-arxiv" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M20 4 4 20"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#top" class="brand">3DTV</a>
+    <a class="home-link" href="https://stefanmschulz.github.io" title="Stefan Schulz · homepage">
+      <svg class="icon"><use href="#i-arrow-left"/></svg><span>Homepage</span>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="hero">
+    <div class="container hero-inner">
+
+      <p class="venue-badge">
+        <span class="venue-badge-main"><span class="status-dot" aria-hidden="true"></span>VISAPP 2027</span>
+        <span class="venue-badge-full">International Conference on Computer Vision Theory and Applications</span>
+      </p>
+
+      <h1 class="title">3DTV</h1>
+      <p class="subtitle">A Feedforward Interpolation Network for <span class="nowrap">Real-Time</span> View Synthesis</p>
+
+      <p class="authors">
+        <span class="author"><a href="https://stefanmschulz.github.io" target="_blank" rel="noopener">Stefan Schulz</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/fernando-edelstein" target="_blank" rel="noopener">Fernando Edelstein</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/hannah-droege" target="_blank" rel="noopener">Hannah Dröge</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/matthias-b-hullin" target="_blank" rel="noopener">Matthias B. Hullin</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/markus-plack" target="_blank" rel="noopener">Markus Plack</a><sup>1</sup></span>
+      </p>
+      <p class="affiliations">
+        <svg class="icon"><use href="#i-pin"/></svg>
+        <span><sup>1</sup>University of Bonn, Germany</span>
+      </p>
+
+      <div class="link-buttons">
+        <a class="btn btn-primary" href="https://arxiv.org/pdf/2604.11211" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-file"/></svg>Paper
+        </a>
+        <a class="btn" href="https://arxiv.org/abs/2604.11211" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-arxiv"/></svg>arXiv
+        </a>
+        <a class="btn" href="https://github.com/StefanMSchulz/3DTV" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg>Code - Soon!
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABSTRACT ============ -->
+  <section id="abstract" class="section">
+    <div class="container">
+      <h2 class="section-label">Abstract</h2>
+
+      <ul class="stats" aria-label="Key results">
+        <li><strong>40&nbsp;FPS</strong><span>at 1024×1024 with TensorRT,<br>24.5&nbsp;ms on an RTX 4090</span></li>
+        <li><strong>3&nbsp;views</strong><span>per novel view, chosen by<br>Delaunay triangulation</span></li>
+        <li><strong>2.2&nbsp;GB</strong><span>peak GPU memory, less than<br>every feed-forward baseline</span></li>
+        <li><strong>0&nbsp;s</strong><span>per-scene training,<br>runs feed-forward on new scenes</span></li>
+      </ul>
+
+      <div class="prose prose-justify">
+        <p>
+          Real-time free-viewpoint rendering requires balancing multi-camera redundancy with the latency
+          constraints of interactive applications. We address this challenge by combining lightweight geometry
+          with learning and propose <strong>3DTV</strong>, a feedforward network for real-time sparse-view
+          interpolation. A Delaunay-based triplet selection ensures angular coverage for each target view.
+          Building on this, we introduce a pose-aware depth module that estimates a coarse-to-fine depth pyramid,
+          enabling efficient feature reprojection and occlusion-aware blending.
+        </p>
+        <p>
+          Unlike methods that require scene-specific optimization, 3DTV runs feedforward without retraining,
+          making it practical for AR/VR, telepresence, and interactive applications. Our experiments on
+          challenging multi-view video datasets demonstrate that 3DTV consistently achieves a strong balance of
+          quality and efficiency, outperforming recent real-time novel-view baselines. Crucially, 3DTV avoids
+          explicit proxies, enabling robust rendering across diverse scenes. This makes it a practical solution
+          for low-latency multi-view streaming and interactive rendering.
+        </p>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/teaser.webp" width="1542" height="735" loading="lazy"
+               alt="3DTV overview: a Delaunay triangulation of the camera rig picks three source cameras, features and depth/alpha are estimated over three pyramid levels and fused into the novel view, rendered at 25 ms (40 fps) at 1k resolution; compared with GPS-Gaussian+, the result has fewer artifacts.">
+        </div>
+        <figcaption>
+          Geometric view selection via Delaunay triangulation (left), depth-guided feed-forward synthesis with
+          coarse-to-fine refinement (centre), and a comparison with GPS-Gaussian+ (right).
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO RESULTS ============ -->
+  <section id="videos" class="section">
+    <div class="container">
+      <h2 class="section-label">Visual results</h2>
+      <p class="section-intro">Videos coming soon.</p>
+    </div>
+  </section>
+
+  <!-- ============ METHOD ============ -->
+  <section id="method" class="section">
+    <div class="container">
+      <h2 class="section-label">How it works</h2>
+      <div class="prose">
+        <p class="lead">
+          3DTV first decides <em>which</em> cameras to use, then estimates depth in the novel view and blends
+          three projected feature pyramids, all in a single feed-forward pass.
+        </p>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/pipeline.webp" width="1834" height="999" loading="lazy"
+               alt="3DTV architecture: a Ghost-based feature extractor builds seven-level pyramids from the three input images; a depth estimation stack warps features, builds correlation blocks and predicts depth offsets and alpha per level; a feature fusion stack projects the features with the estimated depth and decodes the novel image.">
+        </div>
+        <figcaption>
+          A Ghost-based backbone extracts feature pyramids (left), a coarse-to-fine module estimates depth and
+          alpha for the target view (centre), and a hierarchical fusion decoder synthesizes the image (right).
+        </figcaption>
+      </figure>
+
+      <div class="cards cards-2">
+        <article class="card">
+          <h3><span class="swatch swatch-red" aria-hidden="true"></span>Delaunay view selection</h3>
+          <p>
+            Camera centres are projected onto a fitted cylinder and then onto a plane, where a 2D Delaunay
+            triangulation is built. The triangle that encloses the query view gives the three source cameras,
+            so every novel view is bracketed by its inputs, which k-nearest-neighbour selection does not
+            guarantee.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-teal" aria-hidden="true"></span>Lightweight Ghost backbone</h3>
+          <p>
+            Ghost modules produce part of the channels with cheap depthwise operations. A seven-level feature
+            pyramid, with a light atrous spatial pyramid pooling module at the coarsest level, keeps the channel
+            count, and with it the projection cost, low.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-sand" aria-hidden="true"></span>Coarse-to-fine depth</h3>
+          <p>
+            Plane-sweep stereo starts from 32 depth hypotheses at the coarsest level. Each finer level only
+            searches a small window around the upsampled depth, using grouped correlation volumes, and predicts
+            a depth residual and an alpha map.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-maroon" aria-hidden="true"></span>Hierarchical fusion</h3>
+          <p>
+            Source features are warped into the novel view with the estimated depth and blended with per-view
+            confidence weights that account for occlusion and viewing direction. A strictly hierarchical decoder
+            turns the fused features into the final image.
+          </p>
+        </article>
+      </div>
+
+      <figure class="figure figure-narrow">
+        <div class="figure-tile">
+          <img src="assets/figures/triangulation.webp" width="902" height="574" loading="lazy"
+               alt="Camera centres (blue) are projected onto a fitted vertical cylinder and then from an origin point onto a plane above it (red); a 2D Delaunay triangulation of the projected points is computed and mapped back to 3D.">
+        </div>
+        <figcaption>
+          Camera centres are projected onto a fitted cylinder, then onto a plane, where the Delaunay
+          triangulation is computed and mapped back to 3D.
+        </figcaption>
+      </figure>
+
+      <p class="note">
+        3DTV needs no per-scene optimization: it is trained once on 31,644 synthetic samples from 513 assets,
+        fine-tuned on 1,134 real captures, and then applied unchanged to new scenes.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ QUALITATIVE ============ -->
+  <section id="comparison" class="section">
+    <div class="container">
+      <h2 class="section-label">Qualitative comparison</h2>
+      <figure class="figure" style="margin-top: 0">
+        <div class="figure-tile">
+          <img src="assets/figures/comparison.webp" width="1890" height="1142" loading="lazy"
+               alt="Side-by-side novel views on RIFTCast, DNA Rendering and THuman2.1 for ground truth, RIFTCast, ENeRF, GPS-Gaussian+ and ours, with zoomed insets.">
+        </div>
+        <figcaption>
+          Human captures from RIFTCast, DNA Rendering and THuman2.1. RIFTCast needs every view and isolated scene
+          content; the other methods synthesize the novel view from two or three views.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS TABLES ============ -->
+  <section id="results" class="section">
+    <div class="container">
+      <h2 class="section-label">Quantitative results</h2>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="col" rowspan="2" class="cams">Cams</th>
+              <th scope="colgroup" colspan="3" class="th-group">RIFTCast</th>
+              <th scope="colgroup" colspan="3" class="th-group">DNA Rendering</th>
+              <th scope="colgroup" colspan="3" class="th-group">LLFF</th>
+            </tr>
+            <tr>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="11" scope="rowgroup">Dense</th></tr>
+            <tr><td>Nerfacto-big*</td><td>≫3</td><td>26.2</td><td>0.891</td><td>0.078</td><td>29.5</td><td>0.920</td><td>0.061</td><td class="muted">(11.7)</td><td class="muted">(0.308)</td><td class="muted">(0.706)</td></tr>
+            <tr><td>Splatfacto-big*</td><td>≫3</td><td>30.7</td><td>0.920</td><td>0.058</td><td>34.5</td><td>0.976</td><td>0.028</td><td class="muted">(13.7)</td><td class="muted">(0.438)</td><td class="muted">(0.669)</td></tr>
+            <tr><td>RIFTCast</td><td>≫3</td><td>29.1</td><td>0.953</td><td>0.033</td><td>29.9</td><td>0.932</td><td>0.030</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+            <tr class="group-row"><th colspan="11" scope="rowgroup">Sparse</th></tr>
+            <tr><td>FrugalNeRF*</td><td>3</td><td>23.0</td><td>0.894</td><td>0.114</td><td>24.2</td><td>0.928</td><td>0.098</td><td>19.1</td><td>0.609</td><td>0.273</td></tr>
+            <tr><td>ENeRF</td><td>3</td><td>24.9</td><td>0.939</td><td>0.072</td><td>26.0</td><td>0.949</td><td>0.073</td><td>21.3</td><td>0.712</td><td>0.209</td></tr>
+            <tr><td>GPS-Gaussian</td><td>2</td><td>21.8</td><td>0.916</td><td>0.087</td><td>26.1</td><td>0.951</td><td>0.071</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+            <tr><td>GPS-Gaussian+</td><td>2</td><td>22.0</td><td>0.907</td><td>0.084</td><td>24.9</td><td>0.973</td><td>0.081</td><td>11.8</td><td>0.685</td><td>0.327</td></tr>
+            <tr class="highlight-row"><td>3DTV (ours)</td><td>3</td><td>26.1</td><td>0.943</td><td>0.069</td><td>26.2</td><td>0.951</td><td>0.072</td><td>22.3</td><td>0.719</td><td>0.200</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="col" rowspan="2" class="cams">Cams</th>
+              <th scope="colgroup" colspan="3" class="th-group">MVHumanNet</th>
+              <th scope="colgroup" colspan="3" class="th-group">THuman2.1</th>
+              <th scope="colgroup" colspan="3" class="th-group">ZJUMoCap</th>
+            </tr>
+            <tr>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="11" scope="rowgroup">Dense</th></tr>
+            <tr><td>Nerfacto-big*</td><td>≫3</td><td>26.3</td><td>0.948</td><td>0.082</td><td>25.9</td><td>0.937</td><td>0.098</td><td>24.1</td><td>0.921</td><td>0.110</td></tr>
+            <tr><td>Splatfacto-big*</td><td>≫3</td><td>30.1</td><td>0.971</td><td>0.058</td><td>29.8</td><td>0.958</td><td>0.063</td><td>26.2</td><td>0.933</td><td>0.079</td></tr>
+            <tr><td>RIFTCast</td><td>≫3</td><td>28.3</td><td>0.965</td><td>0.066</td><td>28.1</td><td>0.955</td><td>0.068</td><td>25.7</td><td>0.933</td><td>0.080</td></tr>
+            <tr class="group-row"><th colspan="11" scope="rowgroup">Sparse</th></tr>
+            <tr><td>FrugalNeRF*</td><td>3</td><td>22.6</td><td>0.887</td><td>0.102</td><td>23.2</td><td>0.900</td><td>0.096</td><td>22.1</td><td>0.881</td><td>0.107</td></tr>
+            <tr><td>ENeRF</td><td>3</td><td>25.2</td><td>0.945</td><td>0.078</td><td>26.1</td><td>0.948</td><td>0.078</td><td>23.7</td><td>0.919</td><td>0.093</td></tr>
+            <tr><td>GPS-Gaussian</td><td>2</td><td>24.8</td><td>0.944</td><td>0.074</td><td>25.7</td><td>0.921</td><td>0.083</td><td>21.4</td><td>0.897</td><td>0.114</td></tr>
+            <tr><td>GPS-Gaussian+</td><td>2</td><td>23.8</td><td>0.920</td><td>0.082</td><td>23.9</td><td>0.908</td><td>0.096</td><td>20.9</td><td>0.901</td><td>0.120</td></tr>
+            <tr class="highlight-row"><td>3DTV (ours)</td><td>3</td><td>25.5</td><td>0.944</td><td>0.071</td><td>26.4</td><td>0.951</td><td>0.079</td><td>24.6</td><td>0.935</td><td>0.081</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Cams is the number of source views per novel view; ≫3 means all available views. * marks methods that
+        need per-scene optimization, evaluated on a representative subset. LLFF is an out-of-distribution
+        stress test: forward-facing scenes with much larger depth ranges than our training data. All experiments
+        at 1024×1024.
+      </p>
+
+      <h3 class="sub-label">Runtime and memory</h3>
+      <div class="table-wrap">
+        <table class="results-table compact">
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col" class="cams">Cams</th>
+              <th scope="col">Memory ↓</th>
+              <th scope="col">Training time ↓</th>
+              <th scope="col">Inference time ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Nerfacto-big*</td><td>≫3</td><td>12.1 GB</td><td>100.3 min</td><td>7.8 ms</td></tr>
+            <tr><td>Splatfacto-big*</td><td>≫3</td><td>1.2 GB</td><td>11.2 min</td><td>1.3 ms</td></tr>
+            <tr><td>FrugalNeRF*</td><td>3</td><td>20.2 GB</td><td>12.3 min</td><td>13.2 ms</td></tr>
+            <tr><td>ENeRF</td><td>3</td><td>8.1 GB</td><td>0</td><td>97.3 ms</td></tr>
+            <tr><td>GPS-Gaussian</td><td>2</td><td>3.2 GB</td><td>0</td><td>73.7 ms</td></tr>
+            <tr><td>GPS-Gaussian+</td><td>2</td><td>3.4 GB</td><td>0</td><td>72.4 ms</td></tr>
+            <tr><td>RIFTCast</td><td>≫3</td><td>5.7 GB</td><td>0</td><td>47.3 ms</td></tr>
+            <tr><td>3DTV (ours)</td><td>3</td><td>7.1 GB</td><td>0</td><td>117.1 ms</td></tr>
+            <tr class="highlight-row"><td>3DTV (ours, TensorRT)</td><td>3</td><td>2.2 GB</td><td>0</td><td>24.5 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        1024×1024 on a single NVIDIA RTX 4090 with the official implementations. * marks methods that need
+        per-scene optimization. The TensorRT deployment configuration will be released with the code.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ BIBTEX ============ -->
+  <section id="bibtex" class="section">
+    <div class="container">
+      <h2 class="section-label">BibTeX</h2>
+      <div class="bibtex-wrap">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-block">
+          <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+        </button>
+        <pre class="bibtex" id="bibtex-block">@inproceedings{schulz20273dtv,
+  title     = {{3DTV: A Feedforward Interpolation Network for Real-Time View Synthesis}},
+  author    = {Schulz, Stefan and Edelstein, Fernando and Dr{\"o}ge, Hannah and Hullin, Matthias B. and Plack, Markus},
+  booktitle = {International Conference on Computer Vision Theory and Applications (VISAPP) 2027},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACKNOWLEDGEMENTS ============ -->
+  <section id="acknowledgements" class="section">
+    <div class="container">
+      <h2 class="section-label">Acknowledgements</h2>
+      <div class="prose">
+        <p>This work has been funded by the Ministry of Culture and Science North Rhine-Westphalia under grant number
+          PB22-063A (InVirtuo 4.0: Experimental Research in Virtual Environments), and by the state of North Rhine-Westphalia
+          as part of the Excellency Start-up Center.NRW (U-BO-GROW) under grant number 03ESCNW18B. Additionally, the authors
+          gratefully acknowledge the access to the Marvin cluster of the University of Bonn and the support provided by the
+          High Performance Computing &amp; Analytics Lab of the University of Bonn.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; 2026 Stefan Schulz</span>
+    <a href="https://stefanmschulz.github.io">stefanmschulz.github.io</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
